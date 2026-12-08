@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://bmjlrgpst55hw"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/result_menu.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://dd2pgt45rglce" path="res://scenes/game/player.tscn" id="3"]
+[ext_resource type="Script" uid="uid://gvp31271mqbf" path="res://scripts/game/game.gd" id="4"]
+
+[node name="Game" type="Node2D" unique_id=827287526]
+script = ExtResource("4")
+
+[node name="Player" parent="." unique_id=372580249 instance=ExtResource("3")]
+
+[node name="PauseMenu" parent="." unique_id=1910402549 instance=ExtResource("1")]
+
+[node name="ResultMenu" parent="." unique_id=1724212917 instance=ExtResource("2")]

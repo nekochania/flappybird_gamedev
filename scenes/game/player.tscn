@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://dd2pgt45rglce"]
+
+[ext_resource type="Script" uid="uid://b7p7as3dxjewb" path="res://scripts/game/player.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://38he0t37sp1p" path="res://assets/sprites/player_fly.png" id="2_dd427"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u3rb4"]
+atlas = ExtResource("2_dd427")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nybob"]
+atlas = ExtResource("2_dd427")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_68xwl"]
+atlas = ExtResource("2_dd427")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wwvfn"]
+atlas = ExtResource("2_dd427")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_tdwce"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u3rb4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nybob")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_68xwl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wwvfn")
+}],
+"loop": 1,
+"name": &"fly",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"new_animation",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_head"]
+radius = 14.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
+radius = 7.0
+height = 18.0
+
+[node name="Player" type="CharacterBody2D" unique_id=372580249]
+texture_filter = 1
+collision_mask = 2
+motion_mode = 1
+script = ExtResource("1")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=883544443]
+sprite_frames = SubResource("SpriteFrames_tdwce")
+animation = &"fly"
+
+[node name="HeadCollision" type="CollisionShape2D" parent="." unique_id=1343698239]
+position = Vector2(0, -5)
+shape = SubResource("CircleShape2D_head")
+
+[node name="BodyCollision" type="CollisionShape2D" parent="." unique_id=1227789119]
+position = Vector2(0, 13)
+shape = SubResource("CapsuleShape2D_body")
