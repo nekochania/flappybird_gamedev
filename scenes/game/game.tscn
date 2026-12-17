@@ -4,12 +4,255 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/result_menu.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://dd2pgt45rglce" path="res://scenes/game/player.tscn" id="3"]
 [ext_resource type="Script" uid="uid://gvp31271mqbf" path="res://scripts/game/game.gd" id="4"]
+[ext_resource type="FontFile" uid="uid://df6wf8aa3ghea" path="res://assets/fonts/VT323-Regular.ttf" id="6"]
+[ext_resource type="Texture2D" uid="uid://pjs87y5ogokl" path="res://assets/sprites/background/desktop_hills_loop.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://y4wwf1ehiue8" path="res://assets/sprites/icons/desktop.png" id="8"]
+[ext_resource type="Shader" uid="uid://3n7vjvtehb5j" path="res://resources/shaders/wallpaper_vhs.gdshader" id="9"]
+[ext_resource type="Texture2D" uid="uid://c6l2eslkwt8uo" path="res://assets/luts/daylight.png" id="17"]
+[ext_resource type="Texture2D" uid="uid://du8cmdvm0v24q" path="res://assets/luts/dusk.png" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/ui/rhythm_strip.tscn" id="19"]
+
+[ext_resource type="Script" path="res://scripts/game/rhythm_background.gd" id="BackgroundScript"]
+[ext_resource type="Script" path="res://scripts/game/obstacle_spawner.gd" id="Spawner"]
+[ext_resource type="Script" path="res://scripts/game/bonus_effects.gd" id="BonusEffectsScript"]
+
+[ext_resource type="Script" path="res://scripts/game/track_clock.gd" id="TrackClock"]
+
+[sub_resource type="ShaderMaterial" id="WallpaperVHS"]
+resource_local_to_scene = true
+shader = ExtResource("9")
+shader_parameter/daylight_lut = ExtResource("17")
+shader_parameter/dusk_lut = ExtResource("18")
+shader_parameter/dusk_mix = 0.0
+
+[sub_resource type="StyleBoxFlat" id="HudPanel"]
+bg_color = Color(0.055, 0.1, 0.17, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.49, 0.66, 0.81, 1)
+shadow_color = Color(0.015, 0.04, 0.09, 0.65)
+shadow_size = 4
+shadow_offset = Vector2(3, 3)
+
+[sub_resource type="Theme" id="HudTheme"]
+default_font = ExtResource("6")
+default_font_size = 30
+
+[sub_resource type="Animation" id="CueReset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("CueLamp:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0.27, 0.38, 0.55, 1)]
+}
+
+[sub_resource type="Animation" id="CueFlash"]
+resource_name = "flash"
+length = 0.15
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("CueLamp:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.035, 0.15),
+"transitions": PackedFloat32Array(1, 0.55, 1),
+"update": 0,
+"values": [Color(0.71, 0.98, 1, 1), Color(0.71, 0.98, 1, 1), Color(0.27, 0.38, 0.55, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="CueAnimations"]
+_data = {
+&"RESET": SubResource("CueReset"),
+&"flash": SubResource("CueFlash")
+}
+
+[sub_resource type="Animation" id="OverclockFlash"]
+length = 0.3
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("OverclockStatus:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.09, 0.3),
+"transitions": PackedFloat32Array(1, 0.6, 1),
+"update": 0,
+"values": [Color(1, 0.6, 0.95, 1), Color(1, 0.6, 0.95, 1), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="OverclockAnimations"]
+_data = {
+&"flash": SubResource("OverclockFlash")
+}
 
 [node name="Game" type="Node2D" unique_id=827287526]
+process_physics_priority = -20
 script = ExtResource("4")
 
+[node name="Desktop" type="CanvasLayer" parent="." unique_id=2100981432]
+layer = -1
+
+[node name="Hills" type="Parallax2D" parent="Desktop" unique_id=1148303603]
+script = ExtResource("BackgroundScript")
+repeat_size = Vector2(2646, 0)
+autoscroll = Vector2(-24, 0)
+
+[node name="Wallpaper" type="Sprite2D" parent="Desktop/Hills" unique_id=1550888938]
+material = SubResource("WallpaperVHS")
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("7")
+centered = false
+
+[node name="Song" type="AudioStreamPlayer" parent="."]
+script = ExtResource("TrackClock")
+volume_db = -3.0
+bus = &"Music"
+
+[node name="Obstacles" type="Node2D" parent="." unique_id=1243391738]
+script = ExtResource("Spawner")
+
 [node name="Player" parent="." unique_id=372580249 instance=ExtResource("3")]
+flap_velocity = -246.0
+max_fall_speed = 480.0
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=367265487]
+
+[node name="MonitorStatus" type="Label" parent="HUD"]
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -304.0
+offset_top = 92.0
+offset_right = -24.0
+offset_bottom = 122.0
+theme = SubResource("HudTheme")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.72, 1, 0.79, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.19, 1)
+theme_override_constants/outline_size = 6
+text = "SIGNAL BACKUP"
+horizontal_alignment = 2
+
+[node name="RhythmStrip" parent="HUD" unique_id=1814520293 instance=ExtResource("19")]
+layout_mode = 3
+anchors_preset = 7
+
+[node name="Panel" type="Panel" parent="HUD" unique_id=349942615]
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 310.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("HudPanel")
+
+[node name="TitleBar" type="ColorRect" parent="HUD" unique_id=1379429446]
+offset_left = 22.0
+offset_top = 20.0
+offset_right = 308.0
+offset_bottom = 46.0
+mouse_filter = 2
+color = Color(0.14, 0.25, 0.46, 1)
+
+[node name="Icon" type="TextureRect" parent="HUD" unique_id=935626644]
+texture_filter = 1
+offset_left = 29.0
+offset_top = 23.0
+offset_right = 49.0
+offset_bottom = 43.0
+mouse_filter = 2
+texture = ExtResource("8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="HUD" unique_id=871562919]
+offset_left = 55.0
+offset_top = 20.0
+offset_right = 230.0
+offset_bottom = 46.0
+theme = SubResource("HudTheme")
+theme_override_font_sizes/font_size = 24
+text = "SIGNAL 404"
+vertical_alignment = 1
+
+[node name="CueLamp" type="ColorRect" parent="HUD" unique_id=1714912864]
+offset_left = 281.0
+offset_top = 27.0
+offset_right = 296.0
+offset_bottom = 39.0
+mouse_filter = 2
+color = Color(0.27, 0.38, 0.55, 1)
+
+[node name="CueAnimation" type="AnimationPlayer" parent="HUD" unique_id=1978813383]
+libraries/ = SubResource("CueAnimations")
+
+[node name="Combo" type="Label" parent="HUD" unique_id=410881086]
+offset_left = 33.0
+offset_top = 79.0
+theme = SubResource("HudTheme")
+theme_override_colors/font_color = Color(0.63, 0.9, 0.96, 1)
+theme_override_font_sizes/font_size = 24
+text = "Combo ×0"
+
+[node name="LastItem" type="Label" parent="HUD"]
+offset_left = 33.0
+offset_top = 48.0
+theme = SubResource("HudTheme")
+text = "Item   —"
+
+[node name="OverclockStatus" type="Label" parent="HUD" unique_id=1260362598]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -520.0
+offset_top = 18.0
+offset_right = -24.0
+offset_bottom = 57.0
+theme = SubResource("HudTheme")
+theme_override_colors/font_color = Color(0.9, 0.86, 0.69, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.19, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 28
+text = "OVERCLOCK · 2× POINTS PER PASS  /  16"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="OverclockAnimation" type="AnimationPlayer" parent="HUD" unique_id=1596873653]
+libraries/ = SubResource("OverclockAnimations")
+
+[node name="SlowStatus" type="Label" parent="HUD" unique_id=993481381]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -304.0
+offset_top = 54.0
+offset_right = -24.0
+offset_bottom = 89.0
+theme = SubResource("HudTheme")
+theme_override_colors/font_color = Color(0.58, 0.89, 1, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.19, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "SLOW MOTION  /  08"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="PauseMenu" parent="." unique_id=1910402549 instance=ExtResource("1")]
 
 [node name="ResultMenu" parent="." unique_id=1724212917 instance=ExtResource("2")]
+
+[node name="BonusEffects" type="Node" parent="."]
+script = ExtResource("BonusEffectsScript")

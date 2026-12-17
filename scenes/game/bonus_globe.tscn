@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://bom1avplja2bw"]
+
+[ext_resource type="Script" uid="uid://c4orc0ska474m" path="res://scripts/game/pickup.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cgqv6jxkoa8oj" path="res://assets/sprites/icons/globe.png" id="2"]
+[ext_resource type="FontFile" uid="uid://df6wf8aa3ghea" path="res://assets/fonts/VT323-Regular.ttf" id="3"]
+
+[sub_resource type="CircleShape2D" id="DiscShape"]
+radius = 13.0
+
+[node name="BonusGlobe" type="Area2D" unique_id=1608269889]
+collision_layer = 0
+monitorable = false
+script = ExtResource("1")
+kind = 2
+
+[node name="Icon" type="Sprite2D" parent="." unique_id=1130006460]
+texture_filter = 1
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("2")
+
+[node name="Value" type="Label" parent="." unique_id=1373083094]
+offset_left = -26.0
+offset_top = 15.0
+offset_right = 26.0
+offset_bottom = 35.0
+theme_override_colors/font_outline_color = Color(0.09, 0.08, 0.19, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 18
+text = "−20%"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=433216807]
+shape = SubResource("DiscShape")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://jnwiijpg1alh"]
+
+[ext_resource type="Script" uid="uid://iiaa22idn7u5" path="res://scripts/game/obstacle.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/game/paint_window.tscn" id="2"]
+[ext_resource type="Texture2D" uid="uid://b58s8afaoi7ct" path="res://assets/sprites/images/g1.jpg" id="3"]
+[ext_resource type="Texture2D" uid="uid://c4wwpv1ohhsqs" path="res://assets/sprites/images/g2.jpg" id="4"]
+[ext_resource type="Texture2D" uid="uid://dgakwh86wqdv2" path="res://assets/sprites/images/g3.jpg" id="5"]
+[ext_resource type="Texture2D" uid="uid://cdcyiwxswivg8" path="res://assets/sprites/images/g4.jpg" id="6"]
+[ext_resource type="Texture2D" uid="uid://cyiaiv10vg2y" path="res://assets/sprites/images/g5.jpg" id="7"]
+[ext_resource type="Texture2D" uid="uid://dwlm6p6wja4bi" path="res://assets/sprites/images/g6.jpg" id="8"]
+[ext_resource type="Texture2D" uid="uid://bfi85qrnc00xj" path="res://assets/sprites/images/g7.jpg" id="9"]
+[ext_resource type="Texture2D" uid="uid://bugxgfmqsm470" path="res://assets/sprites/images/g8.jpg" id="10"]
+[ext_resource type="Texture2D" uid="uid://j6yfi6hqrw8e" path="res://assets/sprites/images/g9.jpg" id="11"]
+[ext_resource type="Texture2D" uid="uid://dpqq6fe4gwjnp" path="res://assets/sprites/images/g10.jpg" id="12"]
+[ext_resource type="StyleBox" path="res://resources/obstacle_column.tres" id="Column"]
+[ext_resource type="AnimationLibrary" uid="uid://dy8ql5vltvdvm" path="res://resources/obstacle_reveal.tres" id="RevealLibrary"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(96, 640)
+
+[node name="Obstacle" type="Node2D" unique_id=1213165110]
+script = ExtResource("1")
+half_width = 48.0
+photos = Array[Texture2D]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12")])
+
+[node name="Windows" type="AnimatableBody2D" parent="." unique_id=358107818]
+collision_layer = 2
+collision_mask = 0
+sync_to_physics = false
+
+[node name="UpperCollision" type="CollisionShape2D" parent="Windows" unique_id=829309496]
+position = Vector2(0, -387)
+shape = SubResource("Shape")
+
+[node name="LowerCollision" type="CollisionShape2D" parent="Windows" unique_id=161906469]
+position = Vector2(0, 387)
+shape = SubResource("Shape")
+
+[node name="Visuals" type="Node2D" parent="." unique_id=1985241553]
+
+[node name="Upper" type="Node2D" parent="Visuals" unique_id=1548104630]
+
+[node name="UpperPanel" type="Panel" parent="Visuals/Upper" unique_id=1811767222]
+offset_left = -48.0
+offset_top = -707.0
+offset_right = 48.0
+offset_bottom = -67.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("Column")
+
+[node name="UpperWindow" parent="Visuals/Upper" unique_id=157523350 instance=ExtResource("2")]
+offset_left = -48.0
+offset_top = -207.0
+offset_right = 48.0
+offset_bottom = -67.0
+
+[node name="Lower" type="Node2D" parent="Visuals" unique_id=1512718071]
+
+[node name="LowerPanel" type="Panel" parent="Visuals/Lower" unique_id=1415918882]
+offset_left = -48.0
+offset_top = 67.0
+offset_right = 48.0
+offset_bottom = 707.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("Column")
+
+[node name="LowerWindow" parent="Visuals/Lower" unique_id=1408083315 instance=ExtResource("2")]
+offset_left = -48.0
+offset_top = 67.0
+offset_right = 48.0
+offset_bottom = 207.0
+
+[node name="Reveal" type="AnimationPlayer" parent="." unique_id=1572634697]
+libraries/ = ExtResource("RevealLibrary")

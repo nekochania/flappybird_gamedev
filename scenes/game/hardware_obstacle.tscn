@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://ddfcjc5cr23l1"]
+
+[ext_resource type="Script" uid="uid://iiaa22idn7u5" path="res://scripts/game/obstacle.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bc3vyf6jgv0p2" path="res://assets/sprites/panels/paint_toolbar.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://b4eftp5bcbwkd" path="res://assets/sprites/panels/paint_toolbar_large.png" id="3"]
+[ext_resource type="StyleBox" path="res://resources/obstacle_column.tres" id="Column"]
+[ext_resource type="AnimationLibrary" uid="uid://dy8ql5vltvdvm" path="res://resources/obstacle_reveal.tres" id="RevealLibrary"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(72, 640)
+
+[node name="Obstacle" type="Node2D" unique_id=1164622609]
+script = ExtResource("1")
+half_width = 36.0
+
+[node name="Windows" type="AnimatableBody2D" parent="." unique_id=2007882496]
+collision_layer = 2
+collision_mask = 0
+sync_to_physics = false
+
+[node name="UpperCollision" type="CollisionShape2D" parent="Windows" unique_id=1535242985]
+position = Vector2(0, -399)
+shape = SubResource("Shape")
+
+[node name="LowerCollision" type="CollisionShape2D" parent="Windows" unique_id=1716612590]
+position = Vector2(0, 391)
+shape = SubResource("Shape")
+
+[node name="Visuals" type="Node2D" parent="." unique_id=1859696310]
+
+[node name="Upper" type="Node2D" parent="Visuals" unique_id=1176954652]
+
+[node name="UpperPanel" type="Panel" parent="Visuals/Upper" unique_id=231774073]
+offset_left = -36.0
+offset_top = -719.0
+offset_right = 36.0
+offset_bottom = -79.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("Column")
+
+[node name="UpperToolbar" type="TextureRect" parent="Visuals/Upper" unique_id=1328329856]
+texture_filter = 1
+offset_left = -36.0
+offset_top = -363.0
+offset_right = 36.0
+offset_bottom = -79.0
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+
+[node name="Lower" type="Node2D" parent="Visuals" unique_id=713542808]
+
+[node name="LowerPanel" type="Panel" parent="Visuals/Lower" unique_id=1556094824]
+offset_left = -36.0
+offset_top = 71.0
+offset_right = 36.0
+offset_bottom = 711.0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("Column")
+
+[node name="ToolbarDock" type="TextureRect" parent="Visuals/Lower" unique_id=1481791184]
+texture_filter = 1
+offset_left = -36.0
+offset_top = 71.0
+offset_right = 36.0
+offset_bottom = 355.0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+
+[node name="Reveal" type="AnimationPlayer" parent="." unique_id=838400996]
+libraries/ = ExtResource("RevealLibrary")

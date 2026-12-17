@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" uid="uid://b7p7as3dxjewb" path="res://scripts/game/player.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://38he0t37sp1p" path="res://assets/sprites/player_fly.png" id="2_dd427"]
+[ext_resource type="Shader" uid="uid://bdvi2gytmi6xm" path="res://resources/shaders/signal_glitch.gdshader" id="3"]
+[ext_resource type="Shader" uid="uid://pi38xs1885qq" path="res://resources/shaders/overclock_afterimage.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="OverclockAfterimage"]
+shader = ExtResource("4")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_u3rb4"]
 atlas = ExtResource("2_dd427")
@@ -37,12 +42,60 @@ animations = [{
 "loop": 1,
 "name": &"fly",
 "speed": 5.0
-}, {
-"frames": [],
-"loop": 1,
-"name": &"new_animation",
-"speed": 5.0
 }]
+
+[sub_resource type="ShaderMaterial" id="PlayerGlitch"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+shader_parameter/atlas_columns = 4
+
+[sub_resource type="Animation" id="CueReset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("JumpCue:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="Animation" id="CueFlash"]
+length = 0.17
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("JumpCue:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.045, 0.17),
+"transitions": PackedFloat32Array(1, 0.55, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("JumpCue:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.17),
+"transitions": PackedFloat32Array(0.5, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1.16, 1.16)]
+}
+
+[sub_resource type="AnimationLibrary" id="CueLibrary"]
+_data = {
+&"RESET": SubResource("CueReset"),
+&"flash": SubResource("CueFlash")
+}
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_head"]
 radius = 14.0
@@ -57,9 +110,50 @@ collision_mask = 2
 motion_mode = 1
 script = ExtResource("1")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=883544443]
+[node name="Afterimages" type="Node2D" parent="." unique_id=627838078]
+visible = false
+
+[node name="Violet" type="AnimatedSprite2D" parent="Afterimages" unique_id=911208354]
+modulate = Color(0.75, 0.49, 1, 0.22)
+material = SubResource("OverclockAfterimage")
+position = Vector2(-60, 0)
 sprite_frames = SubResource("SpriteFrames_tdwce")
 animation = &"fly"
+
+[node name="Blue" type="AnimatedSprite2D" parent="Afterimages" unique_id=1209076424]
+modulate = Color(0.32, 0.6, 1, 0.38)
+material = SubResource("OverclockAfterimage")
+position = Vector2(-40, 0)
+sprite_frames = SubResource("SpriteFrames_tdwce")
+animation = &"fly"
+
+[node name="Pink" type="AnimatedSprite2D" parent="Afterimages" unique_id=1520684426]
+modulate = Color(1, 0.4, 0.5, 0.5)
+material = SubResource("OverclockAfterimage")
+position = Vector2(-20, 0)
+sprite_frames = SubResource("SpriteFrames_tdwce")
+animation = &"fly"
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=883544443]
+material = SubResource("PlayerGlitch")
+sprite_frames = SubResource("SpriteFrames_tdwce")
+animation = &"fly"
+
+[node name="JumpCue" type="Node2D" parent="." unique_id=404478815]
+modulate = Color(1, 1, 1, 0)
+
+[node name="Left" type="Line2D" parent="JumpCue" unique_id=1183848342]
+points = PackedVector2Array(-23, -12, -30, -12, -30, 12, -23, 12)
+width = 2.0
+default_color = Color(0.78, 1, 0.91, 1)
+
+[node name="Right" type="Line2D" parent="JumpCue" unique_id=1382103604]
+points = PackedVector2Array(23, -12, 30, -12, 30, 12, 23, 12)
+width = 2.0
+default_color = Color(0.78, 1, 0.91, 1)
+
+[node name="CueAnimation" type="AnimationPlayer" parent="." unique_id=2135999079]
+libraries/ = SubResource("CueLibrary")
 
 [node name="HeadCollision" type="CollisionShape2D" parent="." unique_id=1343698239]
 position = Vector2(0, -5)
